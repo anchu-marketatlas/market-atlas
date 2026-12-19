@@ -1,0 +1,39 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Market Atlas｜米10年国債利回り</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f6f6;color:#132e40;font:15px/1.7 "Yu Gothic UI",sans-serif;font-variant-numeric:tabular-nums}main,header{max-width:1100px;padding:0 4%;margin:auto}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}header{height:76px;border-bottom:1px solid #cadada}strong{font: bold 26px Georgia}strong svg{vertical-align:-6px;margin-right:9px}small,footer{color:#526d7a;font-size:12px}h1{font-size:24px;margin:26px 0 16px}h2{font-size:18px;margin:0}section{display:grid;grid-template-columns: minmax(270px,1fr) 2fr;gap:18px}article,details{background:white;border:1px solid #d7e4e5;border-radius:15px;padding:22px;box-shadow:0 4px 16px #183f4f05;min-width:0}article:first-child{border-top:4px solid #087c78}b{font:600 43px Arial;letter-spacing:-2px}em{font:600 15px Arial;color:#087c78}label{color:#086c68;background:#e5f5f1;padding:2px 8px;font-size:12px;border-radius:5px}button{font:inherit;font-size:13px;background:#edf3f4;color:inherit;border:0;border-radius:6px;padding:6px 11px;cursor:pointer}button[aria-pressed=true]{background:#086e6e;color:white}nav{gap:4px}a,summary{color:#006c70;font-weight:bold}a{text-underline-offset:4px}summary{cursor:pointer}details,footer{margin:18px 0}p{margin:12px 0}#graph{touch-action:pan-y;display:block;width:100%;height:232px}#mini{width:100%;height:72px;display:block;margin:12px 0}#read{font-size:14px;margin-top:12px}#range{border-top:1px solid #e3ebed;padding-top:10px}footer{line-height:2} @media(max-width:780px){section{grid-template-columns:1fr}article,details{padding:16px}strong{font-size:21px}header{height:63px}h1{font-size:20px;margin:18px 0 12px}#mini{height:56px}}
+</style>
+<header><strong><svg width="28" height="28" viewBox="0 0 28 28" stroke="#087c78" fill="none" stroke-width="1.6"><circle cx="14" cy="14" r="13"/><ellipse cx="14" cy="14" rx="6" ry="13"/><path d="M1 14H27M4 6Q14 10 24 6M4 22Q14 18 24 22"/></svg>Market Atlas</strong><small>by anchu　／　試作版</small></header>
+<main><h1>金利・債券</h1><section>
+<article><div class="row"><h2>米10年国債利回り</h2><label>日次</label></div>
+<small id="asof"></small><div class="row"><b id="value"></b><em id="delta"></em></div><svg id="mini" viewBox="0 0 260 72" preserveAspectRatio="none" role="img" aria-label="直近20観測日の推移"></svg><div class="row"><small>直近20観測日</small><a href="https://www.tradingview.com/symbols/TVC-US10Y/" target="_blank" rel="noopener">日中の動きを見る ↗</a></div>
+<p id="desc"></p></article>
+<article><div class="row"><h2>利回りの推移</h2><nav><button data-n="5">5日</button><button data-n="20">20日</button><button data-n="60">60日</button><button data-n="0">全期間</button></nav></div>
+<div id="read"></div><svg id="graph" tabindex="0" role="img" aria-label="日次利回り。矢印キーで各日の値を確認"></svg>
+<div class="row" id="range"></div><small>日数は観測日ベース。グラフをタップ、または左右キーで日付を移動。</small></article></section>
+<details open><summary>株価が下がった日、米国債は買われた？</summary>
+<p>同じ固定利付債なら、価格が上がるほど利回りは下がります。株価と一緒に10年金利も下がった日は、投資家が安全な運用先を求めて米国債を買った可能性があります。</p>
+<p>逆に金利が上がったら、インフレへの警戒や、現金を確保するための売りも候補です。金利だけでは売買の理由や資金の移動額までは分かりません。</p></details>
+<footer>出典　<a href="https://home.treasury.gov/treasury-daily-interest-rate-xml-feed">米財務省 Daily Treasury Par Yield Curve Rates</a>　10年・年率％（BC_10YEAR）<br>データ取得確認時刻　STAMP JST　｜　毎日8時ごろ更新予定（遅延する場合があります）　｜　1 bp ＝ 0.01ポイント<br>日中のリンク先はTradingViewの別系列です。観測時刻・算出方法・配信遅延によって値が異なる場合があります。</footer></main>
+<script>
+const data=DATA_HERE, el=id=>document.getElementById(id),fmt=b=>(b/100).toFixed(2)+'%',diff=b=>(b>0?'+':'')+b+' bp',last=data.at(-1),prev=data.at(-2),g=el('graph'),btns=document.querySelectorAll('button');
+el('value').textContent=fmt(last[1]);el('asof').textContent=last[0]+' 米国観測日';el('delta').textContent=diff(last[1]-prev[1]);el('desc').textContent='前回（'+prev[0]+'）の'+fmt(prev[1])+'から'+diff(last[1]-prev[1])+'。';
+let n=20,i=19,w,rows;
+function draw(){
+rows=data.slice(-n);w=g.clientWidth||520;
+let vals=rows.map(r=>r[1]),low=Math.min(...vals),high=Math.max(...vals),a=low-2,z=high+2,x=k=>50+(w-76)*k/(rows.length-1),y=b=>191-172*(b-a)/(z-a);
+let line=vals.map((b,k)=>x(k)+','+y(b)).join(' '),s='<defs><linearGradient id="fill" x2="0" y2="1"><stop stop-color="#099b8a" stop-opacity=".23"/><stop offset="1" stop-color="#099b8a" stop-opacity=".01"/></linearGradient></defs>';
+for(let j=0;j<5;j++){let v=a+(z-a)*j/4;s+='<path stroke="#dae6e7" d="M48 '+y(v)+'H'+(w-24)+'"/><text x="0" y="'+(y(v)+4)+'" fill="#526d7a" font-size="11">'+fmt(v)+'</text>'}
+for(let k of [0,Math.floor(rows.length/2),rows.length-1])s+='<text text-anchor="middle" x="'+x(k)+'" y="216" fill="#526d7a" font-size="12">'+rows[k][0].slice(5).replace('-','/')+'</text>';
+g.innerHTML=s+'<polygon points="50,191 '+line+' '+(w-26)+',191" fill="url(#fill)"/><polyline points="'+line+'" fill="none" stroke="#087c78" stroke-width="2" stroke-linejoin="round"/><path d="M'+x(i)+' 15V192" stroke="#51798b" stroke-dasharray="3 4"/><circle cx="'+x(i)+'" cy="'+y(vals[i])+'" r="5" fill="#087c78" stroke="white" stroke-width="2"/>';
+el('read').textContent=rows[i][0]+'　'+fmt(vals[i])+'　'+(data.length-rows.length+i?'前回比 '+diff(vals[i]-data[data.length-rows.length+i-1][1]):'');
+el('range').textContent='期間変化 '+diff(vals.at(-1)-vals[0])+'　最低 '+fmt(low)+'　最高 '+fmt(high);
+btns.forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===n));
+}
+let m=data.slice(-20).map(r=>r[1]);el('mini').innerHTML='<polyline fill="none" stroke="#087c78" stroke-width="2" points="'+m.map((v,k)=>k*260/19+','+(66-60*(v-Math.min(...m))/(Math.max(...m)-Math.min(...m)||1))).join(' ')+'"/>';
+btns.forEach(b=>b.onclick=()=>{n=+b.dataset.n;i=Math.min(n||data.length,data.length)-1;draw()});
+function pick(k){i=Math.max(0,Math.min(k,rows.length-1));draw()}
+g.onpointerdown=g.onpointermove=e=>pick(Math.round((e.clientX-g.getBoundingClientRect().left-50)/(w-76)*(rows.length-1)));
+g.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();pick(i+(e.key==='ArrowRight'?1:-1))}};
+window.onresize=draw;draw()
+</script></html>
+
