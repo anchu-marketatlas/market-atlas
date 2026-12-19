@@ -58,6 +58,7 @@ def main():
     parser.add_argument('--fixture', type=Path)
     parser.add_argument('--checked-at')
     parser.add_argument('--output', type=Path, default=ROOT / 'site')
+    parser.add_argument('--archive', type=Path)
     args = parser.parse_args()
     checked = datetime.fromisoformat(args.checked_at) if args.checked_at else datetime.now(timezone.utc)
     if checked.tzinfo is None:
@@ -75,6 +76,22 @@ def main():
                 raise ValueError('Incomplete historical year')
             rows.update(yearly)
     build(rows, checked, args.output)
+    if args.archive:
+        archive_snapshot(args.output / 'us10.json', args.archive, checked)
+
+
+def archive_snapshot(source, archive, checked):
+    """Keep each successful retrieval as a separate, versioned JSON snapshot."""
+    payload = source.read_bytes()
+    folder = archive / 'us10' / checked.strftime('%Y/%m')
+    folder.mkdir(parents=True, exist_ok=True)
+    target = folder / checked.strftime('%Y%m%dT%H%M%S%fZ.json')
+    if target.exists():
+        if target.read_bytes() != payload:
+            raise ValueError('Refusing to replace an existing retrieval snapshot')
+    else:
+        target.write_bytes(payload)
+    (archive / 'us10/latest.json').write_bytes(payload)
 
 
 if __name__ == '__main__':
