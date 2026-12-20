@@ -89,6 +89,8 @@ def build(rows, real, rows5, real5, nowcast, market, checked, destination):
     relationship = (ROOT / 'scripts/comparison.template').read_text(encoding='utf-8')
     relationship = relationship.replace('COMPARISON_DATA_HERE', json.dumps(market, ensure_ascii=False))
     live = (ROOT / 'scripts/live_quotes.template').read_text(encoding='utf-8')
+    trend_data = {'definitions': market['definitions'], 'daily_changes': market['daily_changes']}
+    live = live.replace('PRICE_CHART_DATA_HERE', json.dumps(trend_data, ensure_ascii=False))
     style = template.split('<main>')[0].replace('Market Atlas｜金利とインフレ', 'Market Atlas｜市場の関係')
     warning = '<p class="muted">取得確認：' + market['received_utc'] + '（UTC）｜日次データは毎朝8時JST目安に更新。</p>'
     if market['source_status'] != 'success':
