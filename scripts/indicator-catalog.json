@@ -1,0 +1,401 @@
+{
+  "version": "0.3",
+  "items": [
+    {
+      "id": 1,
+      "category": "マクロ経済",
+      "name": "CPI・PCE",
+      "purpose": "インフレの変化",
+      "status": "partial",
+      "note": "CPI・PCEのナウキャスト（推計）を掲載。実績値は未取得。",
+      "href": "#nowcast"
+    },
+    {
+      "id": 2,
+      "category": "マクロ経済",
+      "name": "雇用統計・失業率",
+      "purpose": "労働市場の変化",
+      "status": "pending",
+      "note": "取得元・更新頻度・掲載条件を確認して追加予定。データは未取得。",
+      "href": null
+    },
+    {
+      "id": 3,
+      "category": "マクロ経済",
+      "name": "GDP・PMI",
+      "purpose": "景気の方向性",
+      "status": "pending",
+      "note": "取得元・更新頻度・掲載条件を確認して追加予定。データは未取得。",
+      "href": null
+    },
+    {
+      "id": 4,
+      "category": "マクロ経済",
+      "name": "小売売上高",
+      "purpose": "消費動向",
+      "status": "pending",
+      "note": "取得元・更新頻度・掲載条件を確認して追加予定。データは未取得。",
+      "href": null
+    },
+    {
+      "id": 5,
+      "category": "金融政策",
+      "name": "FRB・日銀・ECB",
+      "purpose": "金融政策の方向性",
+      "status": "pending",
+      "note": "取得元・更新頻度・掲載条件を確認して追加予定。データは未取得。",
+      "href": null
+    },
+    {
+      "id": 6,
+      "category": "流動性",
+      "name": "マネーサプライ",
+      "purpose": "通貨供給量の変化",
+      "status": "pending",
+      "note": "取得元・更新頻度・掲載条件を確認して追加予定。データは未取得。",
+      "href": null
+    },
+    {
+      "id": 7,
+      "category": "流動性",
+      "name": "中央銀行のバランスシート",
+      "purpose": "金融緩和・引き締めの状況",
+      "status": "pending",
+      "note": "取得元・更新頻度・掲載条件を確認して追加予定。データは未取得。",
+      "href": null
+    },
+    {
+      "id": 8,
+      "category": "流動性",
+      "name": "SOFR・IORB",
+      "purpose": "ドル資金調達環境",
+      "status": "partial",
+      "note": "SOFR−IORBを掲載。両金利は読取欄で確認。単独グラフは未掲載。",
+      "href": "relationships.html#dollar-liquidity"
+    },
+    {
+      "id": 9,
+      "category": "流動性",
+      "name": "TGA・RRP・銀行準備預金",
+      "purpose": "ドル流動性の変化",
+      "status": "ready",
+      "note": "TGA・準備預金は週平均、ON RRPは日次利用額。",
+      "href": "relationships.html#dollar-liquidity"
+    },
+    {
+      "id": 10,
+      "category": "債券市場",
+      "name": "米2年・10年・30年金利",
+      "purpose": "金融政策期待・長期リスク",
+      "status": "ready",
+      "note": "米2年・10年・30年の名目金利を掲載。",
+      "href": "#treasury-terms"
+    },
+    {
+      "id": 11,
+      "category": "債券市場",
+      "name": "実質金利",
+      "purpose": "資産保有の機会費用",
+      "status": "ready",
+      "note": "米5年・10年TIPS実質金利を掲載。",
+      "href": "#rates-10"
+    },
+    {
+      "id": 12,
+      "category": "債券市場",
+      "name": "イールドカーブ",
+      "purpose": "景気・政策期待",
+      "status": "ready",
+      "note": "2・5・10・30年のカーブと10年−2年の差を掲載。",
+      "href": "#treasury-terms"
+    },
+    {
+      "id": 13,
+      "category": "信用市場",
+      "name": "HYG・LQD",
+      "purpose": "社債市場の強弱",
+      "status": "pending",
+      "note": "取得元・更新頻度・掲載条件を確認して追加予定。データは未取得。",
+      "href": null
+    },
+    {
+      "id": 14,
+      "category": "信用市場",
+      "name": "信用スプレッド",
+      "purpose": "金融ストレス",
+      "status": "pending",
+      "note": "取得元・更新頻度・掲載条件を確認して追加予定。データは未取得。",
+      "href": null
+    },
+    {
+      "id": 15,
+      "category": "為替",
+      "name": "DXY・主要通貨",
+      "purpose": "通貨間の相対的な強弱",
+      "status": "partial",
+      "note": "参考ドル指数とドル円。ICE公式DXY・他通貨ペアは未掲載。",
+      "href": "relationships.html#market-price-trends"
+    },
+    {
+      "id": 16,
+      "category": "株式",
+      "name": "世界主要株価指数",
+      "purpose": "国・地域間の強弱",
+      "status": "pending",
+      "note": "取得元・更新頻度・掲載条件を確認して追加予定。データは未取得。",
+      "href": null
+    },
+    {
+      "id": 17,
+      "category": "株式",
+      "name": "業種別株価指数",
+      "purpose": "セクターローテーション",
+      "status": "pending",
+      "note": "取得元・更新頻度・掲載条件を確認して追加予定。データは未取得。",
+      "href": null
+    },
+    {
+      "id": 18,
+      "category": "貴金属",
+      "name": "金・銀・プラチナ",
+      "purpose": "貴金属市場の強弱",
+      "status": "partial",
+      "note": "ゴールドの現物参考価格を掲載。銀・プラチナは未取得。",
+      "href": "relationships.html#market-price-trends"
+    },
+    {
+      "id": 19,
+      "category": "商品",
+      "name": "原油・天然ガス・銅",
+      "purpose": "景気・インフレ・需給",
+      "status": "pending",
+      "note": "取得元・更新頻度・掲載条件を確認して追加予定。データは未取得。",
+      "href": null
+    },
+    {
+      "id": 20,
+      "category": "暗号資産",
+      "name": "BTC・ETH",
+      "purpose": "暗号資産市場の強弱",
+      "status": "pending",
+      "note": "取得元・更新頻度・掲載条件を確認して追加予定。データは未取得。",
+      "href": null
+    },
+    {
+      "id": 21,
+      "category": "リスク",
+      "name": "VIX・MOVE",
+      "purpose": "株式・債券市場の不確実性",
+      "status": "pending",
+      "note": "取得元・更新頻度・掲載条件を確認して追加予定。データは未取得。",
+      "href": null
+    },
+    {
+      "id": 22,
+      "category": "資金フロー",
+      "name": "ETF純資金流出入",
+      "purpose": "資産配分の変化",
+      "status": "pending",
+      "note": "取得元・更新頻度・掲載条件を確認して追加予定。データは未取得。",
+      "href": null
+    },
+    {
+      "id": 23,
+      "category": "資金フロー",
+      "name": "国際資本移動",
+      "purpose": "国・地域間の資金移動",
+      "status": "pending",
+      "note": "取得元・更新頻度・掲載条件を確認して追加予定。データは未取得。",
+      "href": null
+    },
+    {
+      "id": 24,
+      "category": "市場需給",
+      "name": "出来高",
+      "purpose": "取引の活発さ",
+      "status": "pending",
+      "note": "取得元・更新頻度・掲載条件を確認して追加予定。データは未取得。",
+      "href": null
+    },
+    {
+      "id": 25,
+      "category": "市場需給",
+      "name": "先物建玉",
+      "purpose": "ポジション形成・解消の兆候",
+      "status": "pending",
+      "note": "取得元・更新頻度・掲載条件を確認して追加予定。データは未取得。",
+      "href": null
+    },
+    {
+      "id": 26,
+      "category": "市場需給",
+      "name": "CFTCポジション",
+      "purpose": "投資家層別のポジション変化",
+      "status": "pending",
+      "note": "取得元・更新頻度・掲載条件を確認して追加予定。データは未取得。",
+      "href": null
+    },
+    {
+      "id": 27,
+      "category": "市場需給",
+      "name": "現物・先物価格差",
+      "purpose": "市場間の需給の違い",
+      "status": "pending",
+      "note": "取得元・更新頻度・掲載条件を確認して追加予定。データは未取得。",
+      "href": null
+    },
+    {
+      "id": 28,
+      "category": "ナラティブ",
+      "name": "経済ニュース",
+      "purpose": "市場で共有されている説明",
+      "status": "pending",
+      "note": "取得元・更新頻度・掲載条件を確認して追加予定。データは未取得。",
+      "href": null
+    },
+    {
+      "id": 29,
+      "category": "ナラティブ",
+      "name": "要人発言",
+      "purpose": "政策期待の変化",
+      "status": "pending",
+      "note": "取得元・更新頻度・掲載条件を確認して追加予定。データは未取得。",
+      "href": null
+    },
+    {
+      "id": 30,
+      "category": "ナラティブ",
+      "name": "SNS・検索トレンド",
+      "purpose": "市場の注目度",
+      "status": "pending",
+      "note": "取得元・更新頻度・掲載条件を確認して追加予定。データは未取得。",
+      "href": null
+    },
+    {
+      "id": 31,
+      "category": "ナラティブ",
+      "name": "市場予想",
+      "purpose": "市場参加者の事前期待",
+      "status": "pending",
+      "note": "取得元・更新頻度・掲載条件を確認して追加予定。データは未取得。",
+      "href": null
+    },
+    {
+      "id": 32,
+      "category": "センチメント",
+      "name": "CNN Fear & Greed Index",
+      "purpose": "米国株の恐怖・強欲",
+      "status": "pending",
+      "note": "取得元・更新頻度・掲載条件を確認して追加予定。データは未取得。",
+      "href": null
+    },
+    {
+      "id": 33,
+      "category": "センチメント",
+      "name": "Crypto Fear & Greed Index",
+      "purpose": "暗号資産の恐怖・強欲",
+      "status": "pending",
+      "note": "取得元・更新頻度・掲載条件を確認して追加予定。データは未取得。",
+      "href": null
+    },
+    {
+      "id": 34,
+      "category": "センチメント",
+      "name": "AAII強気・弱気比率",
+      "purpose": "個人投資家の期待の偏り",
+      "status": "pending",
+      "note": "取得元・更新頻度・掲載条件を確認して追加予定。データは未取得。",
+      "href": null
+    },
+    {
+      "id": 35,
+      "category": "ポジショニング",
+      "name": "IMM通貨先物ポジション",
+      "purpose": "通貨別の強気・弱気の偏り",
+      "status": "pending",
+      "note": "取得元・更新頻度・掲載条件を確認して追加予定。データは未取得。",
+      "href": null
+    },
+    {
+      "id": 36,
+      "category": "ポジショニング",
+      "name": "COT Index",
+      "purpose": "過去と比較したポジションの偏り",
+      "status": "pending",
+      "note": "取得元・更新頻度・掲載条件を確認して追加予定。データは未取得。",
+      "href": null
+    },
+    {
+      "id": 37,
+      "category": "市場需給",
+      "name": "プット・コールレシオ",
+      "purpose": "オプション市場の心理・需給",
+      "status": "pending",
+      "note": "取得元・更新頻度・掲載条件を確認して追加予定。データは未取得。",
+      "href": null
+    },
+    {
+      "id": 38,
+      "category": "リスク",
+      "name": "VIX先物の期間構造",
+      "purpose": "短期と長期の変動リスク期待の差",
+      "status": "pending",
+      "note": "取得元・更新頻度・掲載条件を確認して追加予定。データは未取得。",
+      "href": null
+    },
+    {
+      "id": 39,
+      "category": "市場需給",
+      "name": "オプションのスキュー",
+      "purpose": "上下方向のリスク評価の偏り",
+      "status": "pending",
+      "note": "取得元・更新頻度・掲載条件を確認して追加予定。データは未取得。",
+      "href": null
+    },
+    {
+      "id": 40,
+      "category": "ポジショニング",
+      "name": "空売り残高",
+      "purpose": "売りポジションの偏りと解消リスク",
+      "status": "pending",
+      "note": "取得元・更新頻度・掲載条件を確認して追加予定。データは未取得。",
+      "href": null
+    },
+    {
+      "id": 41,
+      "category": "ファンダメンタルズ",
+      "name": "アナリスト業績予想・修正動向",
+      "purpose": "企業収益期待の変化",
+      "status": "pending",
+      "note": "取得元・更新頻度・掲載条件を確認して追加予定。データは未取得。",
+      "href": null
+    },
+    {
+      "id": 42,
+      "category": "ナラティブ",
+      "name": "メディアの注目度・論調",
+      "purpose": "報道量・強弱と市場データの乖離",
+      "status": "pending",
+      "note": "取得元・更新頻度・掲載条件を確認して追加予定。データは未取得。",
+      "href": null
+    },
+    {
+      "id": 43,
+      "category": "債券市場",
+      "name": "米国債発行計画・発行額",
+      "purpose": "国債の供給量を把握",
+      "status": "pending",
+      "note": "取得元・更新頻度・掲載条件を確認して追加予定。データは未取得。",
+      "href": null
+    },
+    {
+      "id": 44,
+      "category": "債券市場",
+      "name": "米国債入札結果",
+      "purpose": "国債の需要を把握",
+      "status": "pending",
+      "note": "取得元・更新頻度・掲載条件を確認して追加予定。データは未取得。",
+      "href": null
+    }
+  ]
+}

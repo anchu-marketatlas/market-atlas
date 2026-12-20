@@ -77,13 +77,20 @@ def export_series(rows, real, checked, destination, maturity):
     return [[d, rows.get(d), real.get(d), bei.get(d)] for d in sorted(rows.keys() | real.keys())]
 
 
-def build(rows, real, rows5, real5, nowcast, market, checked, destination, liquidity=None):
+def build(rows, real, rows5, real5, nowcast, market, checked, destination, liquidity=None, extra_nominal=None):
     data = {str(m): export_series(n, r, checked, destination, m)
             for m, n, r in ((10, rows, real), (5, rows5, real5))}
     (destination / 'inflation-nowcast.json').write_text(json.dumps(nowcast, ensure_ascii=False), encoding='utf-8')
     stamp = checked.astimezone(timezone(timedelta(hours=9))).strftime('%Y/%m/%d %H:%M')
     template = (ROOT / 'scripts/atlas.template').read_text(encoding='utf-8-sig')
     html = template.replace('CHART_DATA_HERE', json.dumps(data)).replace('NOWCAST_DATA_HERE', json.dumps(nowcast)).replace('STAMP', stamp)
+    if extra_nominal is not None:
+        terms = term_structure(extra_nominal[2], rows5, rows, extra_nominal[30], checked)
+        (destination / 'treasury-terms.json').write_text(json.dumps(terms, ensure_ascii=False), encoding='utf-8')
+        section = (ROOT / 'scripts/treasury-terms.template').read_text(encoding='utf-8').replace('TERMS_DATA_HERE', json.dumps(terms))
+        catalog = (ROOT / 'scripts/indicator-catalog.template').read_text(encoding='utf-8').replace('CATALOG_DATA_HERE', (ROOT / 'scripts/indicator-catalog.json').read_text(encoding='utf-8'))
+        html = html.replace('<section class="yield-group"', catalog + section + '<section class="yield-group"', 1)
+        html = html.replace('data-years="10"', 'id="rates-10" data-years="10"', 1)
     for name in ('MarketAtlas.html', 'index.html'):
         (destination / name).write_text(html, encoding='utf-8')
     (destination / 'market-comparison.json').write_text(json.dumps(market, ensure_ascii=False), encoding='utf-8')
@@ -107,6 +114,18 @@ def build(rows, real, rows5, real5, nowcast, market, checked, destination, liqui
     (destination / 'relationships.html').write_text(page, encoding='utf-8')
 
 
+def term_structure(two, five, ten, thirty, checked):
+    for series in (two, five, ten, thirty):
+        validate(series, checked)
+    dates = sorted(two.keys() | five.keys() | ten.keys() | thirty.keys())
+    return {'received_utc': checked.isoformat(), 'unit': 'bp', 'reference_timezone': 'America/New_York',
+            'source_urls': [SOURCE + str(y) for y in range(2026, checked.year + 1)],
+            'fields': ['BC_2YEAR', 'BC_5YEAR', 'BC_10YEAR', 'BC_30YEAR'],
+            'spread_formula': 'BC_10YEAR - BC_2YEAR, same observation date; bp; no filling',
+            'observations': [{'day': d, 'y2': two.get(d), 'y5': five.get(d), 'y10': ten.get(d), 'y30': thirty.get(d),
+                              'spread_10_2': ten[d] - two[d] if ten.get(d) is not None and two.get(d) is not None else None} for d in dates]}
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--fixture', type=Path)
@@ -122,12 +141,15 @@ def main():
     if checked.tzinfo is None:
         raise ValueError('Timestamp must include timezone')
     targets = {m: {'nominal': {}, 'real': {}} for m in (10, 5)}
+    extra_nominal = {2: {}, 30: {}}
     if args.fixture:
         if not args.real_fixture or not args.nowcast_fixture:
             raise ValueError('--fixture requires real and nowcast fixtures')
         for m in targets:
             targets[m]['nominal'] = parse(args.fixture.read_bytes(), checked.year, checked.date(), f'BC_{m}YEAR')
             targets[m]['real'] = parse(args.real_fixture.read_bytes(), checked.year, checked.date(), f'TC_{m}YEAR')
+        for m in extra_nominal:
+            extra_nominal[m] = parse(args.fixture.read_bytes(), checked.year, checked.date(), f'BC_{m}YEAR')
         nowcast_payload = args.nowcast_fixture.read_bytes()
     else:
         for year in range(2026, checked.year + 1):
@@ -135,6 +157,12 @@ def main():
                 request = Request(base + str(year), headers={'User-Agent': 'MarketAtlas/1.1'})
                 with urlopen(request, timeout=60) as response:
                     payload = response.read(20_000_000)
+                if kind == 'nominal':
+                    for m in extra_nominal:
+                        yearly_extra = parse(payload, year, checked.date(), f'BC_{m}YEAR')
+                        if year < checked.year and len(yearly_extra) < 20:
+                            raise ValueError('Incomplete historical extra Treasury year')
+                        extra_nominal[m].update(yearly_extra)
                 for m in targets:
                     yearly = parse(payload, year, checked.date(), f'{prefix}_{m}YEAR')
                     if year < checked.year and len(yearly) < 20:
@@ -169,7 +197,7 @@ def main():
     previous_liquidity = args.archive / 'liquidity/latest.json' if args.archive else None
     previous_liquidity = json.loads(previous_liquidity.read_text(encoding='utf-8')) if previous_liquidity and previous_liquidity.exists() else None
     liquidity = fetch_liquidity(checked, fixtures=(args.liquidity_fixtures or args.fixture.parent / 'liquidity') if args.fixture else None, previous=previous_liquidity)
-    build(targets[10]['nominal'], targets[10]['real'], targets[5]['nominal'], targets[5]['real'], nowcast, market, checked, args.output, liquidity)
+    build(targets[10]['nominal'], targets[10]['real'], targets[5]['nominal'], targets[5]['real'], nowcast, market, checked, args.output, liquidity, extra_nominal)
     if args.archive:
         archive_snapshot(args.output / 'us10.json', args.archive, checked)
         archive_snapshot(args.output / 'us10-real.json', args.archive, checked, 'real')
@@ -181,6 +209,7 @@ def main():
         if market['source_status'] == 'success':
             archive_snapshot(args.output / 'market-comparison.json', args.archive, checked, collection='market-comparison')
         archive_snapshot(args.output / 'liquidity.json', args.archive, checked, collection='liquidity')
+        archive_snapshot(args.output / 'treasury-terms.json', args.archive, checked, collection='us10/term-structure')
 
 
 def archive_snapshot(source, archive, checked, kind=None, collection='us10'):
