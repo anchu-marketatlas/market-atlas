@@ -3,7 +3,7 @@
 <main><h1>米10年金利の定点観測</h1><p class="muted">名目金利・TIPS実質金利・BEIを同じ日付・単位で比較</p><section class="cards" id="cards"></section>
 <section class="plot"><div role="group" aria-label="表示期間"><button data-n="5">5日</button> <button data-n="20">20日</button> <button data-n="60">60日</button> <button data-n="0">全期間</button></div><div class="legend"><span style="color:#126e82">● 名目金利</span><span style="color:#aa6030">● TIPS実質金利</span><span style="color:#7653a0">● BEI</span></div><svg id="chart" viewBox="0 0 960 340" role="img" tabindex="0" aria-label="米10年金利の比較グラフ。左右キーで観測日を選択"></svg><div id="detail" aria-live="polite"></div><p class="muted">単位：％／期間は観測日数。グラフを指すか、左右キーで各日の値を確認できます。欠損値は補完せず、線を途切れさせています。</p></section>
 <p class="muted">取得確認：STAMP JST｜毎朝8時ごろ更新予定（実行に遅れが出る場合があります）。観測日と取得日は異なります。休業日は観測日が進みません。</p>
-<p class="muted">出典：米財務省 <a href="https://home.treasury.gov/resource-center-data-chart-center/interest-rates" target="_blank" rel="noopener">Daily Treasury Rates</a>（名目：BC_10YEAR／実質：TC_10YEAR）。BEI＝同日の名目金利−TIPS実質金利。BEIは期待インフレの目安ですが、インフレリスクや流動性の影響も含みます。異なる日の値は差し引きません。</p></main>
+<p class="muted">出典：米財務省 <a href="https://home.treasury.gov/treasury-daily-interest-rate-xml-feed" target="_blank" rel="noopener">Daily Treasury Rates</a>（名目：BC_10YEAR／実質：TC_10YEAR）。BEI＝同日の名目金利−TIPS実質金利。BEIは期待インフレの目安ですが、インフレリスクや流動性の影響も含みます。異なる日の値は差し引きません。</p></main>
 <script>const data=CHART_DATA_HERE;
 const labels=['米10年国債・名目金利','米10年TIPS・実質金利','米10年BEI'],colors=['#126e82','#aa6030','#7653a0'];
 const fmt=v=>v==null?'—':(v/100).toFixed(2)+'％';
