@@ -9,6 +9,7 @@ import xml.etree.ElementTree as ET
 from nowcast import parse_nowcast, SOURCE as NOWCAST_SOURCE
 from market_daily import build_market, ECB, GOLD
 from liquidity import fetch_liquidity
+from macro_actual import fetch_macro, update_catalog
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = 'https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value='
@@ -77,7 +78,7 @@ def export_series(rows, real, checked, destination, maturity):
     return [[d, rows.get(d), real.get(d), bei.get(d)] for d in sorted(rows.keys() | real.keys())]
 
 
-def build(rows, real, rows5, real5, nowcast, market, checked, destination, liquidity=None, extra_nominal=None):
+def build(rows, real, rows5, real5, nowcast, market, checked, destination, liquidity=None, extra_nominal=None, macro=None):
     data = {str(m): export_series(n, r, checked, destination, m)
             for m, n, r in ((10, rows, real), (5, rows5, real5))}
     (destination / 'inflation-nowcast.json').write_text(json.dumps(nowcast, ensure_ascii=False), encoding='utf-8')
@@ -88,9 +89,18 @@ def build(rows, real, rows5, real5, nowcast, market, checked, destination, liqui
         terms = term_structure(extra_nominal[2], rows5, rows, extra_nominal[30], checked)
         (destination / 'treasury-terms.json').write_text(json.dumps(terms, ensure_ascii=False), encoding='utf-8')
         section = (ROOT / 'scripts/treasury-terms.template').read_text(encoding='utf-8').replace('TERMS_DATA_HERE', json.dumps(terms))
-        catalog = (ROOT / 'scripts/indicator-catalog.template').read_text(encoding='utf-8').replace('CATALOG_DATA_HERE', (ROOT / 'scripts/indicator-catalog.json').read_text(encoding='utf-8'))
+        catalog_data = json.loads((ROOT / 'scripts/indicator-catalog.json').read_text(encoding='utf-8'))
+        if macro is not None:
+            catalog_data = update_catalog(catalog_data, macro)
+        catalog = (ROOT / 'scripts/indicator-catalog.template').read_text(encoding='utf-8').replace('CATALOG_DATA_HERE', json.dumps(catalog_data, ensure_ascii=False))
         html = html.replace('<section class="yield-group"', catalog + section + '<section class="yield-group"', 1)
         html = html.replace('data-years="10"', 'id="rates-10" data-years="10"', 1)
+    if macro is not None:
+        (destination / 'macro-actual.json').write_text(json.dumps(macro, ensure_ascii=False), encoding='utf-8')
+        macro_html = (ROOT / 'scripts/macro-actual.template').read_text(encoding='utf-8').replace('MACRO_DATA_HERE', json.dumps(macro, ensure_ascii=False))
+        html = html.replace('<section id="treasury-terms">', macro_html + '<section id="treasury-terms">', 1)
+        style = template.split('<main>')[0]
+        (destination / 'macro-actual.html').write_text(style + '<main>' + macro_html + '</main></html>', encoding='utf-8')
     for name in ('MarketAtlas.html', 'index.html'):
         (destination / name).write_text(html, encoding='utf-8')
     (destination / 'market-comparison.json').write_text(json.dumps(market, ensure_ascii=False), encoding='utf-8')
@@ -133,6 +143,7 @@ def main():
     parser.add_argument('--nowcast-fixture', type=Path)
     parser.add_argument('--market-fixtures', type=Path)
     parser.add_argument('--liquidity-fixtures', type=Path)
+    parser.add_argument('--macro-fixtures', type=Path)
     parser.add_argument('--checked-at')
     parser.add_argument('--output', type=Path, default=ROOT / 'site')
     parser.add_argument('--archive', type=Path)
@@ -197,7 +208,10 @@ def main():
     previous_liquidity = args.archive / 'liquidity/latest.json' if args.archive else None
     previous_liquidity = json.loads(previous_liquidity.read_text(encoding='utf-8')) if previous_liquidity and previous_liquidity.exists() else None
     liquidity = fetch_liquidity(checked, fixtures=(args.liquidity_fixtures or args.fixture.parent / 'liquidity') if args.fixture else None, previous=previous_liquidity)
-    build(targets[10]['nominal'], targets[10]['real'], targets[5]['nominal'], targets[5]['real'], nowcast, market, checked, args.output, liquidity, extra_nominal)
+    previous_macro = args.archive / 'us10/macro-actual/latest.json' if args.archive else None
+    previous_macro = json.loads(previous_macro.read_text(encoding='utf-8')) if previous_macro and previous_macro.exists() else None
+    macro = fetch_macro(checked, fixtures=(args.macro_fixtures or args.fixture.parent / 'macro') if args.fixture else None, previous=previous_macro)
+    build(targets[10]['nominal'], targets[10]['real'], targets[5]['nominal'], targets[5]['real'], nowcast, market, checked, args.output, liquidity, extra_nominal, macro)
     if args.archive:
         archive_snapshot(args.output / 'us10.json', args.archive, checked)
         archive_snapshot(args.output / 'us10-real.json', args.archive, checked, 'real')
@@ -210,6 +224,7 @@ def main():
             archive_snapshot(args.output / 'market-comparison.json', args.archive, checked, collection='market-comparison')
         archive_snapshot(args.output / 'liquidity.json', args.archive, checked, collection='liquidity')
         archive_snapshot(args.output / 'treasury-terms.json', args.archive, checked, collection='us10/term-structure')
+        archive_snapshot(args.output / 'macro-actual.json', args.archive, checked, collection='us10/macro-actual')
 
 
 def archive_snapshot(source, archive, checked, kind=None, collection='us10'):
