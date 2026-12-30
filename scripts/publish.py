@@ -10,6 +10,7 @@ from nowcast import parse_nowcast, SOURCE as NOWCAST_SOURCE
 from market_daily import build_market, ECB, GOLD
 from liquidity import fetch_liquidity
 from macro_actual import fetch_macro, update_catalog
+from universe import collect, coverage
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = 'https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value='
@@ -78,7 +79,7 @@ def export_series(rows, real, checked, destination, maturity):
     return [[d, rows.get(d), real.get(d), bei.get(d)] for d in sorted(rows.keys() | real.keys())]
 
 
-def build(rows, real, rows5, real5, nowcast, market, checked, destination, liquidity=None, extra_nominal=None, macro=None):
+def build(rows, real, rows5, real5, nowcast, market, checked, destination, liquidity=None, extra_nominal=None, macro=None, expanded=None):
     data = {str(m): export_series(n, r, checked, destination, m)
             for m, n, r in ((10, rows, real), (5, rows5, real5))}
     (destination / 'inflation-nowcast.json').write_text(json.dumps(nowcast, ensure_ascii=False), encoding='utf-8')
@@ -93,6 +94,12 @@ def build(rows, real, rows5, real5, nowcast, market, checked, destination, liqui
         if macro is not None:
             catalog_data = update_catalog(catalog_data, macro)
         catalog = (ROOT / 'scripts/indicator-catalog.template').read_text(encoding='utf-8').replace('CATALOG_DATA_HERE', json.dumps(catalog_data, ensure_ascii=False))
+        if expanded is not None:
+            dashboard = coverage(catalog_data, expanded, macro, liquidity, market, terms)
+            (destination / 'coverage-data.json').write_text(json.dumps(dashboard, ensure_ascii=False), encoding='utf-8')
+            (destination / 'universe-data.json').write_text(json.dumps(expanded, ensure_ascii=False), encoding='utf-8')
+            catalog = (ROOT / 'scripts/universe.template').read_text(encoding='utf-8').replace('UNIVERSE_DATA_HERE', json.dumps(dashboard, ensure_ascii=False).replace('</', '<\\/'))
+            (destination / 'coverage.html').write_text(template.split('<main>')[0] + '<main>' + catalog + '</main></html>', encoding='utf-8')
         html = html.replace('<section class="yield-group"', catalog + section + '<section class="yield-group"', 1)
         html = html.replace('data-years="10"', 'id="rates-10" data-years="10"', 1)
     if macro is not None:
@@ -144,6 +151,7 @@ def main():
     parser.add_argument('--market-fixtures', type=Path)
     parser.add_argument('--liquidity-fixtures', type=Path)
     parser.add_argument('--macro-fixtures', type=Path)
+    parser.add_argument('--expansion-fixtures', type=Path)
     parser.add_argument('--checked-at')
     parser.add_argument('--output', type=Path, default=ROOT / 'site')
     parser.add_argument('--archive', type=Path)
@@ -211,7 +219,10 @@ def main():
     previous_macro = args.archive / 'us10/macro-actual/latest.json' if args.archive else None
     previous_macro = json.loads(previous_macro.read_text(encoding='utf-8')) if previous_macro and previous_macro.exists() else None
     macro = fetch_macro(checked, fixtures=(args.macro_fixtures or args.fixture.parent / 'macro') if args.fixture else None, previous=previous_macro)
-    build(targets[10]['nominal'], targets[10]['real'], targets[5]['nominal'], targets[5]['real'], nowcast, market, checked, args.output, liquidity, extra_nominal, macro)
+    previous_expanded = args.archive / 'us10/universe/latest.json' if args.archive else None
+    previous_expanded = json.loads(previous_expanded.read_text(encoding='utf-8')) if previous_expanded and previous_expanded.exists() else None
+    expanded = collect(checked, fixtures=(args.expansion_fixtures or args.fixture.parent / 'expansion') if args.fixture else None, previous=previous_expanded)
+    build(targets[10]['nominal'], targets[10]['real'], targets[5]['nominal'], targets[5]['real'], nowcast, market, checked, args.output, liquidity, extra_nominal, macro, expanded)
     if args.archive:
         archive_snapshot(args.output / 'us10.json', args.archive, checked)
         archive_snapshot(args.output / 'us10-real.json', args.archive, checked, 'real')
@@ -225,6 +236,7 @@ def main():
         archive_snapshot(args.output / 'liquidity.json', args.archive, checked, collection='liquidity')
         archive_snapshot(args.output / 'treasury-terms.json', args.archive, checked, collection='us10/term-structure')
         archive_snapshot(args.output / 'macro-actual.json', args.archive, checked, collection='us10/macro-actual')
+        archive_snapshot(args.output / 'universe-data.json', args.archive, checked, collection='us10/universe')
 
 
 def archive_snapshot(source, archive, checked, kind=None, collection='us10'):
